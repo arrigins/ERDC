@@ -383,7 +383,7 @@ export function QuoteEditor({ onBack, onReset }) {
           <label className="pp-field">
             <span className="pp-label-row">
               <span className="pp-label">4. Цитата *</span>
-              {counter("quote", density === "extra" ? 11 : 8)}
+              {counter("quote", density === "extra" ? 10 : 8)}
             </span>
             <textarea className="pp-input" rows={5} value={fields.quote} onChange={setField("quote")} placeholder="Вставьте текст без кавычек — кавычки добавит шаблон" />
             {limitNote("quote")}

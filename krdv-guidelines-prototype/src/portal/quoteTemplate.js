@@ -3,22 +3,22 @@
 // Один и тот же код рисует предпросмотр и итоговый файл (ТЗ, раздел 9).
 // Значения сняты с утверждённых постов и требуют подтверждения дизайн-командой.
 
-export const QUOTE_TEMPLATE_VERSION = "quote-1.1-draft";
+export const QUOTE_TEMPLATE_VERSION = "quote-1.2-draft";
 
 import { FONT, roundRect, wrap } from "./text.js";
 const card = { x: 46, y: 44, w: 989, h: 987, r: 52 };
 const text = { x: 105, width: 870, bottom: 985 };
 export const portraitCircle = { cx: 298, cy: 296, r: 188 };
 
-// «Очень плотный» — для длинных цитат: портрет меньше, текст начинается выше, имя и цитата мельче
-const compactPortrait = { cx: 262, cy: 258, r: 150 };
+// «Очень плотный» — для длинных цитат (до ~510 знаков): портрет чуть меньше и выше, текст начинается выше, имя и цитата мельче
+const compactPortrait = { cx: 285, cy: 275, r: 175 };
 
 const styles = {
   normal: { quoteSize: 34, quoteLine: 47, gapName: 30, gapMark: 44, gapQuote: 34 },
   dense: { quoteSize: 30, quoteLine: 40, gapName: 18, gapMark: 30, gapQuote: 24 },
   extra: {
-    quoteSize: 27, quoteLine: 36, gapName: 14, gapMark: 22, gapQuote: 18, maxLines: 11,
-    nameSize: 60, nameLine: 66, roleSize: 26, roleLine: 33, portrait: compactPortrait, textTop: 446,
+    quoteSize: 26, quoteLine: 35, gapName: 16, gapMark: 26, gapQuote: 20, maxLines: 10,
+    nameSize: 66, nameLine: 72, roleSize: 28, roleLine: 35, portrait: compactPortrait, textTop: 480,
   },
 };
 
