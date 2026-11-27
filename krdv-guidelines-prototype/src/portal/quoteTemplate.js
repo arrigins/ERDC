@@ -3,21 +3,40 @@
 // Один и тот же код рисует предпросмотр и итоговый файл (ТЗ, раздел 9).
 // Значения сняты с утверждённых постов и требуют подтверждения дизайн-командой.
 
-export const QUOTE_TEMPLATE_VERSION = "quote-1.0-draft";
+export const QUOTE_TEMPLATE_VERSION = "quote-1.1-draft";
 
 import { FONT, roundRect, wrap } from "./text.js";
 const card = { x: 46, y: 44, w: 989, h: 987, r: 52 };
 const text = { x: 105, width: 870, bottom: 985 };
 export const portraitCircle = { cx: 298, cy: 296, r: 188 };
 
+// «Очень плотный» — для длинных цитат: портрет меньше, текст начинается выше, имя и цитата мельче
+const compactPortrait = { cx: 262, cy: 258, r: 150 };
+
 const styles = {
   normal: { quoteSize: 34, quoteLine: 47, gapName: 30, gapMark: 44, gapQuote: 34 },
   dense: { quoteSize: 30, quoteLine: 40, gapName: 18, gapMark: 30, gapQuote: 24 },
+  extra: {
+    quoteSize: 27, quoteLine: 36, gapName: 14, gapMark: 22, gapQuote: 18, maxLines: 11,
+    nameSize: 60, nameLine: 66, roleSize: 26, roleLine: 33, portrait: compactPortrait, textTop: 446,
+  },
 };
 
 const name = { size: 72, line: 78, weight: 700, color: "#1a3dee", maxLines: 2 };
 const role = { size: 30, line: 38, weight: 400, color: "#8c8c8c", maxLines: 3 };
 const quote = { weight: 500, color: "#4f8fd6", maxLines: 8 };
+
+// Круг портрета зависит от варианта: редактор берёт его же для перетаскивания кадра
+export function portraitCircleFor(density) {
+  return (styles[density] || styles.normal).portrait || portraitCircle;
+}
+
+function sizesFor(style) {
+  return {
+    name: { ...name, size: style.nameSize || name.size, line: style.nameLine || name.line },
+    role: { ...role, size: style.roleSize || role.size, line: style.roleLine || role.line },
+  };
+}
 
 export const fontRequests = [`700 72px ${FONT}`, `500 34px ${FONT}`, `400 30px ${FONT}`];
 
@@ -33,8 +52,9 @@ function setFont(ctx, spec, size = spec.size) {
 // Раскладка без рисования: строки, координаты и проблемы переполнения
 export function layoutQuote(ctx, data) {
   const style = styles[data.density] || styles.normal;
+  const { name, role } = sizesFor(style);
   const issues = [];
-  let y = data.portrait ? 520 : 150;
+  let y = data.portrait ? style.textTop || 520 : 150;
 
   setFont(ctx, name);
   const nameWrap = wrap(ctx, data.name.trim(), text.width);
@@ -60,7 +80,7 @@ export function layoutQuote(ctx, data) {
   const quoteWrap = wrap(ctx, cleanQuote(data.quote), text.width);
   const quoteBlock = { y, lines: quoteWrap.lines, size: style.quoteSize, line: style.quoteLine };
   const quoteBottom = y + quoteWrap.lines.length * style.quoteLine;
-  if (quoteWrap.lines.length > quote.maxLines || quoteBottom > text.bottom) {
+  if (quoteWrap.lines.length > (style.maxLines || quote.maxLines) || quoteBottom > text.bottom) {
     issues.push({ field: "quote", text: "Сократите цитату или разделите её на карточки." });
   }
 
@@ -121,8 +141,10 @@ export function renderQuote(ctx, data, layout) {
 
   drawDots(ctx);
 
+  const { name, role } = sizesFor(styles[data.density] || styles.normal);
+
   if (data.portrait) {
-    const { cx, cy, r } = portraitCircle;
+    const { cx, cy, r } = portraitCircleFor(data.density);
     // Цветной полукруг-обводка справа сверху, как в референсах
     const ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
     ring.addColorStop(0, "#1a3df0");
@@ -145,12 +167,13 @@ export function renderQuote(ctx, data, layout) {
       ctx.drawImage(photo.bitmap, cx - r + crop.x * f, cy - r + crop.y * f, crop.w * f, crop.h * f);
     } else {
       // Заглушка до загрузки портрета (только в предпросмотре — без портрета экспорт заблокирован)
+      const k = r / portraitCircle.r;
       ctx.fillStyle = "#cfd4de";
       ctx.beginPath();
-      ctx.arc(cx, cy - 34, 62, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 34 * k, 62 * k, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 150, 130, 110, 0, Math.PI, 0);
+      ctx.ellipse(cx, cy + 150 * k, 130 * k, 110 * k, 0, Math.PI, 0);
       ctx.fill();
     }
     ctx.restore();

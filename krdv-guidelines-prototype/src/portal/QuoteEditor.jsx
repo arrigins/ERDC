@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FRAME, MAX_ZOOM, coverCrop, createTap, decodePhoto, downloadCanvas, moveCrop, zoomCrop } from "./photo.js";
 import { DraftBar, clearDraft, useDraft } from "./drafts.jsx";
-import { fontRequests, layoutQuote, portraitCircle, renderQuote } from "./quoteTemplate.js";
+import { fontRequests, layoutQuote, portraitCircleFor, renderQuote } from "./quoteTemplate.js";
 import { DownloadReasons } from "./CardEditor.jsx";
 
 // Сценарий «Цитата» (ТЗ, раздел 6): портрет в круглой маске, имя, должность, текст цитаты.
@@ -114,7 +114,16 @@ export function QuoteEditor({ onBack, onReset }) {
   const setField = (key) => (event) => {
     const before = fields[key];
     let after = event.target.value;
+    let target = density;
     if (after.length > before.length && !fits({ ...fields, [key]: after }, density)) {
+      // Длинная цитата: сначала пробуем более плотные варианты, чтобы не обрезать вставленный текст
+      const denser = key === "quote" ? DENSITIES.slice(DENSITIES.indexOf(density) + 1).find((value) => fits({ ...fields, [key]: after }, value)) : null;
+      if (denser) target = denser;
+    }
+    if (target !== density) {
+      setDensity(target);
+      setLimit("auto-density");
+    } else if (after.length > before.length && !fits({ ...fields, [key]: after }, density)) {
       let fitted = before;
       if (after.startsWith(before)) {
         let low = before.length;
@@ -129,7 +138,7 @@ export function QuoteEditor({ onBack, onReset }) {
       setLimit(key);
       if (fitted === before) return;
       after = fitted;
-    } else {
+    } else if (limit !== "auto-density" || key !== "quote") {
       setLimit(null);
     }
     setFields((current) => ({ ...current, [key]: after }));
@@ -138,7 +147,7 @@ export function QuoteEditor({ onBack, onReset }) {
   const limitNote = (key) =>
     limit === key ? (
       <span className="pp-note pp-limit" role="status">
-        {key === "name" ? "Больше не помещается — имя занимает не больше двух строк." : key === "role" ? "Больше не помещается — должность занимает не больше трёх строк." : density === "normal" ? "Больше не помещается. Попробуйте плотный вариант ниже или сократите цитату." : "Больше не помещается — сократите цитату или разделите её на карточки."}
+        {key === "name" ? "Больше не помещается — имя занимает не больше двух строк." : key === "role" ? "Больше не помещается — должность занимает не больше трёх строк." : density !== "extra" ? "Больше не помещается. Попробуйте более плотный вариант ниже или сократите цитату." : "Больше не помещается — сократите цитату или разделите её на карточки."}
       </span>
     ) : null;
 
@@ -164,6 +173,7 @@ export function QuoteEditor({ onBack, onReset }) {
     const rect = canvasRef.current.getBoundingClientRect();
     return { x: ((event.clientX - rect.left) * FRAME) / rect.width, y: ((event.clientY - rect.top) * FRAME) / rect.height };
   };
+  const portraitCircle = portraitCircleFor(density);
   const cropUnit = FRAME / (portraitCircle.r * 2);
   const inCircle = (point) => Math.hypot(point.x - portraitCircle.cx, point.y - portraitCircle.cy) <= portraitCircle.r;
   const onPointerDown = (event) => {
@@ -373,14 +383,14 @@ export function QuoteEditor({ onBack, onReset }) {
           <label className="pp-field">
             <span className="pp-label-row">
               <span className="pp-label">4. Цитата *</span>
-              {counter("quote", 8)}
+              {counter("quote", density === "extra" ? 11 : 8)}
             </span>
             <textarea className="pp-input" rows={5} value={fields.quote} onChange={setField("quote")} placeholder="Вставьте текст без кавычек — кавычки добавит шаблон" />
             {limitNote("quote")}
             {issueFor("quote") ? (
               <span className="pp-warning">
                 {issueFor("quote").text}
-                {density === "normal" ? " Или попробуйте плотный вариант ниже." : ""}
+                {density !== "extra" ? " Или попробуйте более плотный вариант ниже." : ""}
               </span>
             ) : null}
           </label>
@@ -393,6 +403,7 @@ export function QuoteEditor({ onBack, onReset }) {
               options={[
                 ["normal", "Обычный"],
                 ["dense", "Плотный"],
+                ["extra", "Очень плотный"],
               ]}
               onChange={(value) => {
                 if (!fits(fields, value)) {
@@ -404,8 +415,9 @@ export function QuoteEditor({ onBack, onReset }) {
                 setDone(false);
               }}
             />
-            <span className="pp-note">Плотный — для цитаты подлиннее: текст чуть мельче, отступы меньше.</span>
-            {limit === "density" ? <span className="pp-note pp-limit" role="status">Цитата не поместится в обычном варианте — сначала сократите её.</span> : null}
+            <span className="pp-note">Плотный — для цитаты подлиннее: текст чуть мельче, отступы меньше. Очень плотный — для длинной цитаты: портрет меньше, имя и текст мельче.</span>
+            {limit === "auto-density" ? <span className="pp-note pp-limit" role="status">Цитата длинная — включили {DENSITY_NAMES[density]} вариант, чтобы она поместилась целиком.</span> : null}
+            {limit === "density" ? <span className="pp-note pp-limit" role="status">Цитата не поместится в этом варианте — сначала сократите её.</span> : null}
           </fieldset>
 
           <div className="pp-field">
@@ -427,6 +439,10 @@ export function QuoteEditor({ onBack, onReset }) {
     </main>
   );
 }
+
+// Варианты от свободного к самому плотному — порядок важен для автопереключения при вставке
+const DENSITIES = ["normal", "dense", "extra"];
+const DENSITY_NAMES = { normal: "обычный", dense: "плотный", extra: "очень плотный" };
 
 function quoteData(fields, density, showPortrait, portrait, crop) {
   return {
