@@ -415,7 +415,7 @@ export function QuoteEditor({ onBack, onReset }) {
                 setDone(false);
               }}
             />
-            <span className="pp-note">Плотный — для цитаты подлиннее: текст чуть мельче, отступы меньше. Очень плотный — для длинной цитаты: портрет меньше, имя и текст мельче.</span>
+            <span className="pp-note">Плотный — для цитаты подлиннее: текст чуть мельче, отступы меньше. Очень плотный — для длинной цитаты: портрет меньше, а размер текста подбирается сам, чтобы цитата заполнила карточку.</span>
             {limit === "auto-density" ? <span className="pp-note pp-limit" role="status">Цитата длинная — включили {DENSITY_NAMES[density]} вариант, чтобы она поместилась целиком.</span> : null}
             {limit === "density" ? <span className="pp-note pp-limit" role="status">Цитата не поместится в этом варианте — сначала сократите её.</span> : null}
           </fieldset>

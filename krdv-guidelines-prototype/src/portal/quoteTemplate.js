@@ -3,7 +3,7 @@
 // Один и тот же код рисует предпросмотр и итоговый файл (ТЗ, раздел 9).
 // Значения сняты с утверждённых постов и требуют подтверждения дизайн-командой.
 
-export const QUOTE_TEMPLATE_VERSION = "quote-1.2-draft";
+export const QUOTE_TEMPLATE_VERSION = "quote-1.3-draft";
 
 import { FONT, roundRect, wrap } from "./text.js";
 const card = { x: 46, y: 44, w: 989, h: 987, r: 52 };
@@ -17,7 +17,8 @@ const styles = {
   normal: { quoteSize: 34, quoteLine: 47, gapName: 30, gapMark: 44, gapQuote: 34 },
   dense: { quoteSize: 30, quoteLine: 40, gapName: 18, gapMark: 30, gapQuote: 24 },
   extra: {
-    quoteSize: 26, quoteLine: 35, gapName: 16, gapMark: 26, gapQuote: 20, maxLines: 10,
+    // Кегль цитаты подбирается сам: самый крупный из ряда, при котором текст помещается, — карточка всегда заполнена
+    quoteSize: 26, quoteLine: 35, fitSizes: [[29, 39], [28, 37], [27, 36], [26, 35]], gapName: 16, gapMark: 26, gapQuote: 20, maxLines: 10,
     nameSize: 66, nameLine: 72, roleSize: 28, roleLine: 35, portrait: compactPortrait, textTop: 480,
   },
 };
@@ -76,11 +77,21 @@ export function layoutQuote(ctx, data) {
   const markY = y;
   y += 26 + style.gapQuote;
 
-  ctx.font = `${quote.weight} ${style.quoteSize}px ${FONT}`;
-  const quoteWrap = wrap(ctx, cleanQuote(data.quote), text.width);
-  const quoteBlock = { y, lines: quoteWrap.lines, size: style.quoteSize, line: style.quoteLine };
-  const quoteBottom = y + quoteWrap.lines.length * style.quoteLine;
-  if (quoteWrap.lines.length > (style.maxLines || quote.maxLines) || quoteBottom > text.bottom) {
+  const maxQuoteLines = style.maxLines || quote.maxLines;
+  const sizes = style.fitSizes || [[style.quoteSize, style.quoteLine]];
+  let quoteWrap;
+  let quoteSize;
+  let quoteLine;
+  for (const [size, line] of sizes) {
+    ctx.font = `${quote.weight} ${size}px ${FONT}`;
+    quoteWrap = wrap(ctx, cleanQuote(data.quote), text.width);
+    quoteSize = size;
+    quoteLine = line;
+    if (quoteWrap.lines.length <= maxQuoteLines && y + quoteWrap.lines.length * line <= text.bottom) break;
+  }
+  const quoteBlock = { y, lines: quoteWrap.lines, size: quoteSize, line: quoteLine };
+  const quoteBottom = y + quoteWrap.lines.length * quoteLine;
+  if (quoteWrap.lines.length > maxQuoteLines || quoteBottom > text.bottom) {
     issues.push({ field: "quote", text: "Сократите цитату или разделите её на карточки." });
   }
 
