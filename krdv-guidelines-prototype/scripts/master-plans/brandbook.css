@@ -1,8 +1,20 @@
-/*! TT Norms Pro © TypeType (ООО «ТайпТайп»), https://typetype.org. Используется по веб-лицензии АО «КРДВ» (счёт-договор № КРДВ-001 от 20.11.2023). Копирование и распространение файлов шрифта запрещено. */
-@font-face { font-family: "TT Norms Pro"; src: url("fonts/TT-Norms-Pro-Regular.woff2") format("woff2"); font-weight: 400; }
-@font-face { font-family: "TT Norms Pro"; src: url("fonts/TT-Norms-Pro-Medium.woff2") format("woff2"); font-weight: 500; }
-@font-face { font-family: "TT Norms Pro"; src: url("fonts/TT-Norms-Pro-Bold.woff2") format("woff2"); font-weight: 700; }
-@font-face { font-family: "TT Norms Pro"; src: url("fonts/TT-Norms-Pro-ExtraBold.woff2") format("woff2"); font-weight: 800; }
+/*! Onest © The Onest Project Authors, SIL Open Font License 1.1 (fonts/onest/OFL.txt). Статичные начертания 400, 500, 700, 800 (Fontsource). */
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-ext-400.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-400.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-ext-400.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-400.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-ext-500.woff2") format("woff2"); font-weight: 500; font-display: block; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-500.woff2") format("woff2"); font-weight: 500; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-ext-500.woff2") format("woff2"); font-weight: 500; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-500.woff2") format("woff2"); font-weight: 500; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-ext-700.woff2") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-700.woff2") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-ext-700.woff2") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-700.woff2") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-ext-800.woff2") format("woff2"); font-weight: 800; font-display: block; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-cyrillic-800.woff2") format("woff2"); font-weight: 800; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-ext-800.woff2") format("woff2"); font-weight: 800; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url("fonts/onest/onest-latin-800.woff2") format("woff2"); font-weight: 800; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* Сетка: поля 96, шапка 48, заголовок 150, сцена 330 → низ 96 (высота 654) */
 :root {
@@ -14,7 +26,7 @@
 @page { size: 1920px 1080px; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "TT Norms Pro", system-ui, sans-serif; color: var(--ink); background: #d3d7df; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Onest", system-ui, sans-serif; color: var(--ink); background: #d3d7df; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 p, h1, h2, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 
@@ -227,3 +239,20 @@ figure.fit { height: 100%; }
 .pair.wide { align-items: flex-start; }
 .two.photos figure { justify-content: flex-start; }
 .carrier.col .notes { margin-top: 40px; }
+
+/* Кобрендинг с национальными проектами: стр. «Рядом с национальным проектом» и «Две таблички рядом» */
+.cb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.cb-photo { position: relative; width: 100%; aspect-ratio: 2400 / 1792; border-radius: 20px; overflow: hidden; }
+.cb-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cb-plate { position: absolute; }
+.cb-plate svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cb-plate b { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,0) 42%, rgba(0,0,0,.07)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.cb-plate i { position: absolute; width: 3.4%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f4f5f7, #a9adb5); box-shadow: 0 1px 1px rgba(0,0,0,.35); }
+.cb-plate i:nth-of-type(1) { left: 3.5%; top: 2.6%; }
+.cb-plate i:nth-of-type(2) { right: 3.5%; top: 2.6%; }
+.cb-plate i:nth-of-type(3) { left: 3.5%; bottom: 2.6%; }
+.cb-plate i:nth-of-type(4) { right: 3.5%; bottom: 2.6%; }
+.cb-scheme { position: relative; height: 100%; aspect-ratio: 1470 / 910; }
+.cb-p { position: absolute; }
+.cb-p svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cb-guides { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }

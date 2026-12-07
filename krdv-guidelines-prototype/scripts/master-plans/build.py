@@ -25,8 +25,9 @@ C = {
 LOGO_W, LOGO_H = 764.75, 263.75     # габарит логотипа, пт исходника
 LOGO_R = LOGO_W / LOGO_H
 BAR = 48 / LOGO_H                  # плашка «настоящее будущее» = охранное поле a (доля высоты)
-CITY_SIZE = 28.4                   # кегль города в пт исходника
+CITY_SIZE = 28.4                   # кегль города в пт исходника (город набирается Onest Regular)
 STAGE_W, STAGE_H = 1728, 654       # сцена страницы
+CAP_TOP = 138 - 0.70 * 56          # верх прописных первой строки заголовка режимника (Onest ExtraBold 56, база 138)
 
 NB_WORDS = r"(?<![\w-])(в|во|и|а|с|со|к|ко|о|об|от|до|на|по|за|из|у|не|ни|же|ли|бы|что|как|для|при|без|над|под|это|мы|вы|их|его|её|все|вам|вас)\s"
 
@@ -81,7 +82,8 @@ def art(w, h, body, bg=None, t=None, cls="art", extra="", r=0):
 def logo_img(x, y, w, color="coral", city=None, cls="", city_cls="city", small=False):
     h = w / LOGO_R
     s = w / LOGO_W
-    out = f'<image href="{LOGO}mp-{color}{'-small' if small else ''}.svg" x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}"/>'
+    suffix = "-small" if small else ""
+    out = f'<image href="{LOGO}mp-{color}{suffix}.svg" x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}"/>'
     if city:
         fill = "#FFFFFF" if color == "white" else C["ink"]
         cities = city if isinstance(city, list) else [city]
@@ -324,7 +326,7 @@ page(ttl("Палитра", "Синий — основной цвет стиля,
 
 weights = [(800, "ExtraBold", "Слоганы на носителях"), (700, "Bold", "Сообщения от министерства"),
            (500, "Medium", "Подзаголовки и текст"), (400, "Regular", "Сноски, город в логотипе")]
-page(ttl("TT Norms Pro", "Фирменный шрифт — геометрический гротеск: чётко читается с расстояния и звучит современно.")
+page(ttl("Onest", "Фирменный шрифт — геометрический гротеск: чётко читается с расстояния и звучит современно. Бесплатный, с открытой лицензией.")
      + stage('<div class="type"><div class="type-aa">Аа</div><div class="type-w">'
              + "".join(f'<div class="w"><span style="font-weight:{w}">Строим будущее</span><em><b>{n}</b>{T(d)}</em></div>' for w, n, d in weights)
              + "</div></div>"), "light", "Цвет и шрифт")
@@ -574,18 +576,19 @@ page(ttl("Парки и скверы", "Стела у входа в парк и�
      "light", "Носители")
 
 
-def sign_plate():
+def sign_plate(lines=None, cls="art"):
     """Режимник 30 × 40 см у входа в построенный объект. Логотип министерства — как в образце руководителя."""
     w, h = 600, 800
     t = 26
     b = rings(430, 250, [230, 334, 438, 542], t, [[(-90, 70)], [(-84, 62)], [(-76, 50)], [(-66, 36)]], C["coral"])
-    for i, ln in enumerate(["Эта", "поликлиника", "появилась", "благодаря", ("мастер-плану", C["coral"])]):
+    lines = lines or ["Эта", "поликлиника", "появилась", "благодаря"]
+    for i, ln in enumerate(lines + [("мастер-плану", C["coral"])]):
         b += head(52, 138 + i * 58.2, [ln], 56)  # строки — отдельные элементы: кольца обходят каждую
     b += plate(52, 424, 300, small=True)
     mw = 380  # логотип Минвостокразвития (белый, от пользователя), 628.9 × 142.5 — как в образце руководителя
     b += f'<g class="ko"><image href="{LOGO}mvr-logo-white.svg" x="52" y="612" width="{mw}" height="{mw * 142.5 / 628.9:.1f}"/></g>'
     b += site(52, 752, 20)
-    return art(w, h, b, bg=C["blue"], t=t)
+    return art(w, h, b, bg=C["blue"], t=t, cls=cls)
 
 
 def sign_photo():
@@ -601,6 +604,113 @@ def sign_photo():
 
 page(ttl("Режимник 30 × 40 см", "Табличка у входа в построенный объект: что появилось благодаря мастер-плану.")
      + stage(f'<div class="carrier"><figure class="fit">{sign_photo()}</figure><figure class="fit">{sign_plate()}</figure></div>'),
+     "light", "Носители")
+
+
+# ── Кобрендинг с национальными проектами: режимник рядом с табличкой нацпроекта ──
+NP_LOGO = LOGO + "np-logo-red.svg"  # официальный знак «Национальные проекты России» (сайт национальныепроекты.рф), 124 × 86
+
+
+def qr_modules(n=25, seed=7):
+    """Условный QR: три поисковых квадрата + случайные модули (на макете не сканируется)."""
+    rnd = random.Random(seed)
+    corners = ((0, 0), (n - 7, 0), (0, n - 7))
+    cells = []
+    for y in range(n):
+        for x in range(n):
+            f = next(((fx, fy) for fx, fy in corners if fx <= x < fx + 7 and fy <= y < fy + 7), None)
+            if f:
+                if max(abs(x - f[0] - 3), abs(y - f[1] - 3)) != 2:
+                    cells.append((x, y))
+            elif not any(fx - 1 <= x < fx + 8 and fy - 1 <= y < fy + 8 for fx, fy in corners) and rnd.random() < 0.5:
+                cells.append((x, y))
+    return n, cells
+
+
+def np_plate(cls="art"):
+    """Табличка национального проекта в нынешнем виде (белая, красный знак, «Нам важно ваше мнение», QR),
+    сверстана по сетке режимника: те же поля 52, верх знака = верх заголовка режимника, низ QR и подписи = строка сайта (752)."""
+    w, h = 600, 800
+    lw = 340
+    b = f'<image href="{NP_LOGO}" x="52" y="{CAP_TOP:.1f}" width="{lw}" height="{lw * 86 / 124:.1f}"/>'
+    b += head(52, 752 - 24 * 1.2, ["Нам важно", "ваше мнение"], 24, lh=1.2, weight=700, color=C["ink"], ko=False)
+    n, cells = qr_modules()
+    qs = 128
+    q = qs / n
+    x0, y0 = w - 52 - qs, 752 - qs
+    d = "".join(f"M{x0 + x * q:.2f} {y0 + y * q:.2f}h{q:.2f}v{q:.2f}h-{q:.2f}z" for x, y in cells)
+    b += f'<path d="{d}" fill="{C["ink"]}"/>'
+    return art(w, h, b, bg="#FFFFFF", cls=cls)
+
+
+# Сцены: фото Krea (кадр 2400 × 1792, в проекте — 1800 × 1344), места табличек в пикселях исходника.
+COBRAND = {
+    "polyclinic": dict(img="cobrand-polyclinic.jpg", np=(1298, 599, 1594, 997), mp=(1681, 599, 1977, 997), screws=True,
+                       lines=["Эта", "поликлиника", "появилась", "благодаря"]),
+    "kindergarten": dict(img="cobrand-kindergarten.jpg", np=(1449, 739, 1701, 1073), mp=(1755, 738, 2006, 1072),
+                         lines=["Этот", "детский сад", "появился", "благодаря"]),
+}
+
+
+def cobrand_photo(scene):
+    """Фото входа + настоящие макеты табличек поверх (HTML-слои: у каждой таблички свой svg.art, кольца режутся как обычно)."""
+    s = COBRAND[scene]
+    W, H = 2400, 1792
+    def box(r, inner):
+        x0, y0, x1, y1 = r
+        x0, y0, x1, y1 = x0 - 4, y0 - 4, x1 + 6, y1 + 6  # перекрыть сглаженный край заливки-заглушки (до 5 px)
+        st = f"left:{x0 / W * 100:.3f}%;top:{y0 / H * 100:.3f}%;width:{(x1 - x0) / W * 100:.3f}%;height:{(y1 - y0) / H * 100:.3f}%"
+        screws = '<i></i><i></i><i></i><i></i>' if s.get("screws") else ""
+        return f'<div class="cb-plate" style="{st}">{inner}<b></b>{screws}</div>'
+    return (f'<div class="cb-photo"><img src="master-plans/mockups/{s["img"]}" alt="">'
+            + box(s["np"], np_plate("art cb-art")) + box(s["mp"], sign_plate(s["lines"], "art cb-art")) + "</div>"
+            ).replace('class="art cb-art" viewBox', 'class="art cb-art" preserveAspectRatio="none" viewBox')
+
+
+page(ttl("Рядом с национальным проектом",
+         "Объект, построенный по национальному проекту, — тоже часть мастер-плана. Рядом с табличкой нацпроекта ставим режимник.")
+     + stage(f'<div class="cb-two">{cobrand_photo("polyclinic")}{cobrand_photo("kindergarten")}</div>'),
+     "light", "Носители")
+
+
+def cobrand_scheme():
+    """Схема пары табличек: размеры и общая линия. Таблички — отдельные svg.art (кольца режутся как обычно),
+    размерные линии — отдельный слой поверх. Единицы — единицы макета таблички (600 × 800)."""
+    W, H = 1470, 910
+    pw, ph, gap = 600, 800, 150
+    x1, x2, y = 90, 90 + 600 + 150, 90
+    pos = lambda x: f"left:{x / W * 100:.3f}%;top:{y / H * 100:.3f}%;width:{pw / W * 100:.3f}%;height:{ph / H * 100:.3f}%"
+    ink, mute, coral = C["ink"], C["mute"], C["coral"]
+    g = f'<rect x="{x1 + 1}" y="{y + 1}" width="{pw - 2}" height="{ph - 2}" fill="none" stroke="{C["line"]}" stroke-width="2"/>'
+    # общие линии: верхний и нижний край
+    for yy in (y, y + ph):
+        g += f'<line x1="60" y1="{yy}" x2="{W}" y2="{yy}" stroke="{coral}" stroke-width="2" stroke-dasharray="10 8"/>'
+    # размеры по горизонтали
+    dy = 48
+    for a, b_, lab in ((x1, x1 + pw, "30 см"), (x1 + pw, x2, "7,5 см"), (x2, x2 + pw, "30 см")):
+        g += (f'<line x1="{a}" y1="{dy}" x2="{b_}" y2="{dy}" stroke="{mute}" stroke-width="2"/>'
+              f'<rect x="{(a + b_) / 2 - (len(lab) * 9 + 14):.1f}" y="{dy - 18}" width="{len(lab) * 18 + 28:.1f}" height="36" fill="#fff"/>'
+              f'<text x="{(a + b_) / 2:.1f}" y="{dy + 10}" font-size="28" font-weight="500" fill="{ink}" text-anchor="middle">{lab}</text>')
+    for x in (x1, x1 + pw, x2, x2 + pw):
+        g += f'<line x1="{x}" y1="{dy - 14}" x2="{x}" y2="{dy + 14}" stroke="{mute}" stroke-width="2"/>'
+    # размер по вертикали
+    dx = 40
+    g += (f'<line x1="{dx}" y1="{y}" x2="{dx}" y2="{y + ph}" stroke="{mute}" stroke-width="2"/>'
+          f'<line x1="{dx - 14}" y1="{y}" x2="{dx + 14}" y2="{y}" stroke="{mute}" stroke-width="2"/>'
+          f'<line x1="{dx - 14}" y1="{y + ph}" x2="{dx + 14}" y2="{y + ph}" stroke="{mute}" stroke-width="2"/>'
+          f'<rect x="{dx - 18}" y="{y + ph / 2 - 50}" width="36" height="100" fill="#fff"/>'
+          f'<text transform="translate({dx + 10} {y + ph / 2}) rotate(-90)" font-size="28" font-weight="500" fill="{ink}" text-anchor="middle">40 см</text>')
+    return (f'<div class="cb-scheme"><div class="cb-p" style="{pos(x1)}">{np_plate()}</div>'
+            f'<div class="cb-p" style="{pos(x2)}">{sign_plate()}</div>'
+            f'<svg class="cb-guides" viewBox="0 0 {W} {H}">{g}</svg></div>')
+
+
+page(ttl("Две таблички рядом", "Режимник подстраивается под табличку нацпроекта и стоит с ней в паре.")
+     + stage(f'<div class="split"><figure class="fit">{cobrand_scheme()}</figure>' + spec([
+         ("Формат", "Режимник повторяет размер, пропорции и ориентацию таблички нацпроекта. Её саму не меняем. На схеме — пример 30 × 40 см."),
+         ("Место", "Нацпроект слева, мастер-план справа. Верхние края на одной линии, зазор — четверть ширины таблички."),
+         ("Материал", "Тот же материал и способ крепления, что у соседней таблички. Без рамок и подложек."),
+         ("Вокруг", "Не больше двух табличек в группе. Рядом — никаких наклеек, баннеров и других вывесок.")]) + "</div>"),
      "light", "Носители")
 
 
@@ -748,7 +858,7 @@ html = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<!--! TT Norms Pro © TypeType (ООО «ТайпТайп»), https://typetype.org. Используется по веб-лицензии АО «КРДВ» (счёт-договор № КРДВ-001 от 20.11.2023). Копирование и распространение файлов шрифта запрещено. -->
+<!--! Шрифт Onest © The Onest Project Authors, SIL Open Font License 1.1 -->
 <title>Мастер-планы — брендбук</title>
 <style>
 {CSS}
