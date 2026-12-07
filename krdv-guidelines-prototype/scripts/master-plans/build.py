@@ -667,8 +667,8 @@ def cobrand_photo(scene):
             ).replace('class="art cb-art" viewBox', 'class="art cb-art" preserveAspectRatio="none" viewBox')
 
 
-page(ttl("Рядом с национальным проектом",
-         "Объект, построенный по национальному проекту, — тоже часть мастер-плана. Рядом с табличкой нацпроекта ставим режимник.")
+page(ttl("Кобрендинг с «Национальными проектами России»",
+         "Таблички нацпроекта и мастер-плана стоят парой: рядом, в одном размере и на одной линии. У каждой — свой фирменный стиль.")
      + stage(f'<div class="cb-two">{cobrand_photo("polyclinic")}{cobrand_photo("kindergarten")}</div>'),
      "light", "Носители")
 

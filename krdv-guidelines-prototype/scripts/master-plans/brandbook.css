@@ -240,7 +240,7 @@ figure.fit { height: 100%; }
 .two.photos figure { justify-content: flex-start; }
 .carrier.col .notes { margin-top: 40px; }
 
-/* Кобрендинг с национальными проектами: стр. «Рядом с национальным проектом» и «Две таблички рядом» */
+/* Кобрендинг с национальными проектами: стр. «Кобрендинг с „Национальными проектами России“» и «Две таблички рядом» */
 .cb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
 .cb-photo { position: relative; width: 100%; aspect-ratio: 2400 / 1792; border-radius: 20px; overflow: hidden; }
 .cb-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
