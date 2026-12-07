@@ -714,6 +714,66 @@ page(ttl("Две таблички рядом", "Режимник подстра�
      "light", "Носители")
 
 
+# Крупный знак нацпроекта на фасаде. Фото Krea по референсу (кадр 2400 × 1698 после обрезки неба, в проекте — 1800 × 1273).
+# Знаки — вектор поверх фото, в перспективе левой грани башни (matrix3d по четырём углам). Сцена фиксирована: 848 × 600 px.
+WALL_W, WALL_H, WALL_PX = 2400, 1698, 848
+
+
+def homography(src, dst):
+    """3 × 3 проективное преобразование по четырём парам точек (решение 8 × 8 методом Гаусса)."""
+    A, bv = [], []
+    for (x, y), (u, v) in zip(src, dst):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); bv.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); bv.append(v)
+    M = [r + [c] for r, c in zip(A, bv)]
+    for i in range(8):
+        p = max(range(i, 8), key=lambda r: abs(M[r][i])); M[i], M[p] = M[p], M[i]
+        for r in range(8):
+            if r != i:
+                f = M[r][i] / M[i][i]
+                M[r] = [a - f * c for a, c in zip(M[r], M[i])]
+    return [M[i][8] / M[i][i] for i in range(8)]
+
+
+def wall_mark(href, vw, vh, quad):
+    """Знак размером vw × vh, натянутый на четырёхугольник quad (углы по часовой от левого верхнего, px кадра 2400)."""
+    k = WALL_PX / WALL_W
+    a, b, c, d, e, f, g, h = homography([(0, 0), (vw, 0), (vw, vh), (0, vh)], [(x * k, y * k) for x, y in quad])
+    m = ",".join(f"{v:.6g}" for v in (a, d, 0, g, b, e, 0, h, 0, 0, 1, 0, c, f, 0, 1))
+    return f'<img class="cb-mark" src="{href}" alt="" style="width:{vw}px;height:{vh}px;transform:matrix3d({m})">'
+
+
+SCHOOL_NP = [(1250, 355), (1540, 206), (1540, 525), (1250, 632)]   # знак «Образование» на левой грани башни
+SCHOOL_MP = [(1250, 702), (1540, 606), (1540, 731), (1250, 810)]   # «не так»: второй крупный знак под ним
+SCHOOL_SIGN = (1542, 1346, 1572, 1386)                             # режимник 30 × 40 см справа от входа
+
+
+def school_wall(ok):
+    W, H = WALL_W, WALL_H
+    pct = lambda r, w, h: (f"left:{r[0] / w * 100:.3f}%;top:{r[1] / h * 100:.3f}%;"
+                           f"width:{(r[2] - r[0]) / w * 100:.3f}%;height:{(r[3] - r[1]) / h * 100:.3f}%")
+    plate = lambda: sign_plate(["Эта", "школа", "появилась", "благодаря"], "art cb-art")
+    out = f'<div class="cb-photo cb-wall"><img src="master-plans/mockups/cobrand-school-wall.jpg" alt="">'
+    out += wall_mark(LOGO + "np-logo-obrazovanie-outline.svg", 141, 116, SCHOOL_NP)  # контурный знак, как на фасадах школ
+    if ok:
+        out += f'<div class="cb-plate" style="{pct(SCHOOL_SIGN, W, H)}">{plate()}<b></b></div>'
+        cx, cy = (SCHOOL_SIGN[0] + SCHOOL_SIGN[2]) / 2 / W * 100, (SCHOOL_SIGN[1] + SCHOOL_SIGN[3]) / 2 / H * 100
+        out += f'<i class="cb-ring" style="left:{cx:.3f}%;top:{cy:.3f}%"></i>'
+        # выноска: тот же вход крупно (кадр 280 × 280 из исходника 4800, режимник в нём — 60 × 80)
+        out += (f'<div class="cb-zoom"><img src="master-plans/mockups/cobrand-school-zoom.jpg" alt="">'
+                f'<div class="cb-plate" style="{pct((110, 100, 170, 180), 280, 280)}">{plate()}<b></b></div></div>')
+    else:
+        out += wall_mark(LOGO + "mp-white.svg", 765, 264, SCHOOL_MP)
+    return (out + "</div>").replace('class="art cb-art" viewBox', 'class="art cb-art" preserveAspectRatio="none" viewBox')
+
+
+page(ttl("Крупный знак на фасаде",
+         "Если нацпроект нанесён на фасад крупным знаком, мастер-план его не повторяет. Режимник остаётся табличкой у входа.")
+     + stage(f'<div class="two"><figure class="ok">{school_wall(True)}{cap("Знак нацпроекта на фасаде, режимник — у входа")}</figure>'
+             f'<figure class="no">{school_wall(False)}{cap("Второй крупный знак рядом")}</figure></div>'),
+     "light", "Носители")
+
+
 def fence():
     w, h = 1500, 260
     t = 13
