@@ -104,16 +104,28 @@ def plate(x, y, w, color="coral", city=None, anchor="start", small=False):
             + logo_img(x + a, y + a, w, color, city, small=small) + "</g>")
 
 
-def avatar(cx, cy, r):
-    """Аватарка Минвостокразвития: белый круг с цветным гербом."""
-    w = r * 1.3
-    h = w * 142.5 / 137.1
-    return (f'<g class="ko"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="#fff"/>'
-            f'<image href="{LOGO}mp-emblem-color.svg" x="{cx - w / 2:.1f}" y="{cy - h * 0.52:.1f}" width="{w:.1f}" height="{h:.1f}"/></g>')
+EMBLEMS = {  # герб автора: файл, пропорция высота/ширина, подача, высота герба в долях радиуса
+    "mvr": ("mp-emblem-color.svg", 142.5 / 137.1, "circle", 1.3 * 142.5 / 137.1),   # министерство — герб в белом круге
+    "khabarovsk": ("region-khabarovsk.svg", 620 / 500, "shield", 2.0),             # регион — щит целиком, без круга (пример, Wikimedia Commons)
+}
 
 
-def bubble(x, y, w, lines, size, color=None, lh=1.25, weight=700, av=True):
-    """Бабл-сообщение от Минвостокразвития: белая плашка, хвостик слева снизу, под ним — аватарка."""
+def avatar(cx, cy, r, emblem="mvr"):
+    """Аватарка автора сообщения. Министерство — цветной герб в белом круге; регион или город — щит герба
+    целиком, без круга, верхом по верху круга (на любом гербе работает без настройки и без обрезки)."""
+    src, ratio, mode, k = EMBLEMS[emblem]
+    h = r * k
+    w = h / ratio
+    if mode == "circle":
+        out = (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="#fff"/>'
+               f'<image href="{LOGO}{src}" x="{cx - w / 2:.1f}" y="{cy - h * 0.52:.1f}" width="{w:.1f}" height="{h:.1f}"/>')
+    else:
+        out = f'<image href="{LOGO}{src}" x="{cx - w / 2:.1f}" y="{cy - r:.1f}" width="{w:.1f}" height="{h:.1f}"/>'
+    return f'<g class="ko">{out}</g>'
+
+
+def bubble(x, y, w, lines, size, color=None, lh=1.25, weight=700, av=True, emblem="mvr"):
+    """Бабл-сообщение: белая плашка, хвостик слева снизу, под ним — аватарка с гербом автора."""
     color = color or C["blue"]
     pad = size * 1.15
     n = sum(1 for ln in lines if ln) + 0.45 * sum(1 for ln in lines if not ln)
@@ -137,7 +149,7 @@ def bubble(x, y, w, lines, size, color=None, lh=1.25, weight=700, av=True):
          f'<path d="{tp}" fill="#fff"/><text font-size="{size}" font-weight="{weight}" fill="{color}">{"".join(out)}</text></g>')
     if av:
         ar = size * 1.35
-        g += avatar(x + ar * 0.9, y + h + tail + ar + size * 0.35, ar)
+        g += avatar(x + ar * 0.9, y + h + tail + ar + size * 0.35, ar, emblem)
     return g
 
 
@@ -277,10 +289,20 @@ page(ttl("Цветные версии")
          f'<figure><div class="v-pre"><img src="{LOGO}mp-{c}.svg" alt=""></div>{cap(n)}{dl("mp-" + c)}</figure>'
          for c, n in [("coral", "Основная версия"), ("blue", "Дополнительная версия"), ("sky", "Дополнительная версия")]) + "</div>"), "light", "Логотип")
 
-page(ttl("Версия для малых размеров", "В мелком масштабе используется версия с упрощённым гербом: детали не сливаются и герб остаётся узнаваемым.")
-     + stage('<div class="versions">' + "".join(
-         f'<figure><div class="v-pre"><img src="{LOGO}mp-{c}-small.svg" alt=""></div>{cap(n)}{dl("mp-" + c + "-small")}</figure>'
-         for c, n in [("coral", "Основная версия"), ("blue", "Дополнительная версия"), ("sky", "Дополнительная версия")]) + "</div>"), "light", "Логотип")
+def coat_zoom(name):
+    """Крупный фрагмент логотипа: угол рамки, герб и подпись министерства (верх исходника до 112 ед.)."""
+    k = 2.62
+    return (f'<div class="sv-zoom"><img src="{LOGO}{name}.svg" alt="" '
+            f'style="width:{LOGO_W * k:.0f}px;left:28px;top:18px"></div>')
+
+
+page(ttl("Версия для малых размеров", "Если логотип уже 60 мм в печати или 300 px на экране, используем версию с упрощённым гербом. Детали не сливаются, и герб остаётся узнаваемым.")
+     + stage('<div class="sv"><div class="sv-cmp">'
+             f'<figure>{coat_zoom("mp-coral")}{cap("Основной герб — от 60 мм и 300 px")}</figure>'
+             f'<figure>{coat_zoom("mp-coral-small")}{cap("Упрощённый герб — меньше 60 мм и 300 px")}</figure></div>'
+             '<div class="sv-row">' + "".join(
+                 f'<figure><img src="{LOGO}mp-{c}-small.svg" alt="">{dl("mp-" + c + "-small", n)}</figure>'
+                 for c, n in [("coral", "Основная"), ("blue", "Синяя"), ("sky", "Голубая")]) + "</div></div>"), "light", "Логотип")
 
 
 def plate_scene(photo=False):
@@ -296,11 +318,54 @@ def plate_scene(photo=False):
 page(ttl("Логотип на цвете и фото", "На синем фоне и фотографиях логотип ставится на белую подложку. Её поля равны охранному полю.")
      + stage(f'<div class="two"><figure class="fit">{plate_scene()}</figure><figure class="fit">{plate_scene(True)}</figure></div>'), "light", "Логотип")
 
-CITIES = ["Петропавловск-Камчатский", "Владивосток", "Южно-Сахалинск", "Магадан", "Хабаровск", "Анадырь", "Николаевск-на-Амуре"]
+CITIES = ["Петропавловск-Камчатский", "Владивосток", "Южно-Сахалинск", "Магадан", "Хабаровск", "Анадырь", "Комсомольск-на-Амуре"]
 loc_big = art(1300, 1300 / LOGO_R + 20, logo_img(0, 10, 1300, "coral", CITIES, city_cls="city cyc"), cls="art loc", extra=f'style="--n:{len(CITIES)}"')
-loc_small = "".join(f'<figure>{art(520, 520 / LOGO_R + 8, logo_img(0, 4, 520, "coral", c))}</figure>' for c in ["Владивосток", "Южно-Сахалинск", "Николаевск-на-Амуре"])
+loc_small = "".join(f'<figure>{art(520, 520 / LOGO_R + 8, logo_img(0, 4, 520, "coral", c))}</figure>' for c in ["Владивосток", "Южно-Сахалинск", "Комсомольск-на-Амуре"])
 page(ttl("Региональная локализация", "Название города стоит над названием проекта и выровнено по его правому краю. Шаблон один для любого города.")
      + stage(f'<div class="loc"><figure class="loc-main anim">{loc_big}</figure><div class="loc-row">{loc_small}</div></div>'), "light", "Логотип")
+
+# Построение: замеры по исходнику логотипа (ед. = пт исходника, a = 48 — высота плашки «настоящее будущее»).
+CITY_BASE = 286.75 - 165.75    # базовая линия города от верха логотипа
+WORD_TOP = 146                 # верх строчных «планы» под городом
+CITY_RIGHT = 874.2 - 111       # правый край города = правый край слова «Мастер-планы»
+
+
+def loc_scheme():
+    W, H = 1100, 654
+    lw = 840
+    s = lw / LOGO_W
+    lh = lw / LOGO_R
+    ox, oy = 70, (H - lh) / 2 + 20
+    a = BAR * lh
+    xr = ox + CITY_RIGHT * s
+    yb, yt = oy + CITY_BASE * s, oy + WORD_TOP * s
+    cap_top = yb - 0.70 * CITY_SIZE * s
+    mute, coral = C["mute"], C["coral"]
+    b = logo_img(ox, oy, lw, "coral", "Комсомольск-на-Амуре")
+    # правый край
+    b += f'<line x1="{xr:.1f}" y1="{cap_top - 40:.1f}" x2="{xr:.1f}" y2="{oy + 210 * s:.1f}" stroke="{coral}" stroke-width="2" stroke-dasharray="7 6"/>'
+    # отступ от базовой линии города до строчных
+    gx = xr + 26
+    b += (f'<path d="M{gx - 8:.1f} {yb:.1f}H{gx + 8:.1f}M{gx - 8:.1f} {yt:.1f}H{gx + 8:.1f}M{gx:.1f} {yb:.1f}V{yt:.1f}" stroke="{coral}" stroke-width="2" fill="none"/>'
+          f'<text x="{gx + 16:.1f}" y="{(yb + yt) / 2 + 8:.1f}" font-size="24" font-weight="500" fill="{coral}">0,5a</text>')
+    # кегль города
+    b += (f'<path d="M{gx - 8:.1f} {cap_top:.1f}H{gx + 8:.1f}M{gx:.1f} {cap_top:.1f}V{yb - 3:.1f}" stroke="{mute}" stroke-width="2" fill="none"/>'
+          f'<text x="{gx + 16:.1f}" y="{cap_top + 8:.1f}" font-size="24" font-weight="500" fill="{mute}">кегль 0,6a</text>')
+    # модуль a — высота плашки «настоящее будущее»
+    ax = ox - 26
+    ab = oy + lh
+    b += (f'<path d="M{ax - 8:.1f} {ab - a:.1f}H{ax + 8:.1f}M{ax - 8:.1f} {ab:.1f}H{ax + 8:.1f}M{ax:.1f} {ab - a:.1f}V{ab:.1f}" stroke="{coral}" stroke-width="2" fill="none"/>'
+          f'<text x="{ax - 16:.1f}" y="{ab - a / 2 + 8:.1f}" font-size="24" font-weight="500" fill="{coral}" text-anchor="end">a</text>')
+    return art(W, H, b, cls="art")
+
+
+page(ttl("Построение локализации", "Город набирается одинаково во всех регионах. Отступы считаем от модуля a — высоты плашки «настоящее будущее».")
+     + stage(f'<div class="split"><figure class="fit">{loc_scheme()}</figure>' + spec([
+         ("Шрифт и цвет", "Onest Regular. Цвет — как у слова «Мастер-планы»: графит, на синем фоне — белый."),
+         ("Кегль", "0,6a. При ширине логотипа 100 мм — 10,5 пт."),
+         ("Положение", "Над словом «Мастер-планы», по его правому краю. От базовой линии города до верха строчных букв — 0,5a."),
+         ("Нельзя", "Менять шрифт, цвет и кегль, добавлять курсив и обводку, переносить название на две строки, ставить город слева или под логотипом.")]) + "</div>"),
+     "light", "Логотип")
 
 # ── 03 Цвет и шрифт
 SEC["02"] = divider("02", "Цвет и шрифт", full_rings(2060, 640, [330, 522, 714], [[(118, 236)], [(126, 176), (194, 246)], [(132, 206)]]))
@@ -499,11 +564,12 @@ page(ttl("Принципы вёрстки")
      "light", "Коммуникация")
 
 
-def bubble_anatomy():
+def bubble_anatomy(lines=None, emblem="mvr"):
     w, h = 1120, 654
     t = 32
     b = rings(1080, 720, [230, 360], t, [[(190, 300)], [(200, 250), (270, 330)]], C["coral"])
-    b += bubble(90, 80, 760, ["Ваше здоровье бесценно!", "", "Сохранить его помогут врачи", "в новой больнице. Уже строим", "её для вас."], 44)
+    lines = lines or ["Ваше здоровье бесценно!", "", "Сохранить его помогут врачи", "в новой больнице. Уже строим", "её для вас."]
+    b += bubble(90, 80, 760, lines, 44, emblem=emblem)
     return art(w, h, b, bg=C["blue"], t=t, r=20)
 
 
@@ -512,6 +578,13 @@ page(ttl("Сообщение от министерства", "Министерс
          ("Как в мессенджере", "Белое сообщение и аватарка — цветной герб Минвостокразвития в белом круге."),
          ("О пользе для человека", "Что изменится для жителя: врачи в новой больнице, бассейн рядом с домом."),
          ("Коротко и на «вы»", "До пяти строк простыми словами. Bold, синий цвет.")]) + "</div>"),
+     "light", "Коммуникация")
+
+page(ttl("Сообщение от региона", "Мастер-план — общий проект министерства, региона и города. Говорить с жителями может каждый из них.")
+     + stage(f'<div class="split"><figure class="fit">{bubble_anatomy(["Гулять станет приятнее!", "", "Новый сквер с фонтаном", "откроем уже этим летом.", "Ждём вас!"], "khabarovsk")}</figure>' + spec([
+         ("Кто говорит", "Министерство, регион или город. Аватарка показывает, от чьего имени сообщение."),
+         ("Аватарка", "Герб региона или города целиком, без круга. Сообщение, шрифт и цвета не меняются."),
+         ("Кто отвечает за текст", "Автор сообщения: текст согласует тот, чей герб стоит на аватарке. На примере — герб Хабаровского края.")]) + "</div>"),
      "light", "Коммуникация")
 
 # ── 06 Носители
@@ -668,8 +741,8 @@ def cobrand_photo(scene):
 
 
 page(ttl("Кобрендинг с «Национальными проектами России»",
-         "Таблички нацпроекта и мастер-плана стоят парой: рядом, в одном размере и на одной линии. У каждой — свой фирменный стиль.")
-     + stage(f'<div class="cb-two">{cobrand_photo("polyclinic")}{cobrand_photo("kindergarten")}</div>'),
+         "Объекты мастер-планов дальневосточных городов реализуют с помощью разных инструментов государственного и внебюджетного финансирования, в том числе в рамках разделов национальных проектов, посвящённых мастер-планам. Такие объекты маркируют сразу двумя табличками: мастер-плана и национального проекта — каждая по своему утверждённому дизайн-коду.")
+     + stage(f'<div class="cb-two">{cobrand_photo("polyclinic")}{cobrand_photo("kindergarten")}</div>', "cb-lower"),
      "light", "Носители")
 
 
