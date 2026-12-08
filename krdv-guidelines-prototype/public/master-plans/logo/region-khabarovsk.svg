@@ -61,7 +61,7 @@
        id="g1437"
        transform="matrix(1.5665805,0,0,1.5693337,-10.418284,-47.026407)">
       <path
-         style="font-variation-settings:normal;opacity:1;vector-effect:none;fill:#d6d6d6;fill-opacity:1;stroke:#000000;stroke-width:0.253141;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;stop-color:#000000;stop-opacity:1"
+         style="font-variation-settings:normal;opacity:1;vector-effect:none;fill:#B8BDC5;fill-opacity:1;stroke:none;stroke-width:0.253141;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;stop-color:#000000;stop-opacity:1"
          d="m 102.70789,82.730996 v 84.720214 c 0,6.91277 -3.248706,11.47194 -12.327268,11.47194 H 71.414174 c -4.57447,0 -9.32488,1.80647 -10.802786,8.18219 -1.477905,-6.37572 -6.228316,-8.18219 -10.802785,-8.18219 H 30.842154 c -9.078561,0 -12.327263,-4.55917 -12.327263,-11.47194 V 82.730996 Z"
          id="path857"
          sodipodi:nodetypes="cssscssscc" />
